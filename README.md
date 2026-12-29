@@ -1,6 +1,6 @@
 # Vehitra
 
-[Open Vehitra](https://vehitra.vercel.app) · [Local setup](#local-setup) · [Deploy to Vercel](#deploy-to-vercel) · [Tests](#tests)
+[Open Vehitra](https://vehitra.vercel.app) · [iPhone](#iphone-ios) · [Android](#android) · [APK availability](#does-cicd-build-an-android-apk) · [Local setup](#local-setup) · [Deploy to Vercel](#deploy-to-vercel) · [Tests](#tests)
 
 Vehitra is an installable vehicle tracker for individuals and families. Track mileage, renewals and maintenance across a shared garage. Choose **Explore a sample garage** on the live site to try it without an account. Sample changes reset when you leave.
 
@@ -11,9 +11,40 @@ Vehitra is an installable vehicle tracker for individuals and families. Track mi
 - Invite family members as viewers or editors. Invitations appear in the app.
 - Save changes offline and sync when the app reconnects.
 
-The app uses Next.js App Router, React, TypeScript, Tailwind CSS, Zod, Drizzle, node-postgres and Neon Auth (managed Better Auth). Dates use Asia/Colombo, distances use kilometres, and costs are optional amounts in LKR.
+## Install Vehitra on your phone
+
+Vehitra is a Progressive Web App (PWA). Install it directly from [vehitra.vercel.app](https://vehitra.vercel.app) while connected to the internet. If you opened the link inside a messaging app, open it in Safari or Chrome first.
+
+### iPhone (iOS)
+
+1. Open [Vehitra](https://vehitra.vercel.app) in **Safari**.
+2. Tap **Share** (the square with an up arrow). If it is hidden, open the **Page Menu** and choose **Share**.
+3. Scroll to **Add to Home Screen**. If missing, tap **Edit Actions** at the bottom and add it.
+4. Turn on **Open as Web App** if offered. Keep the name **Vehitra** and tap **Add**.
+5. Launch **Vehitra** from your Home Screen and choose **Continue with Google**.
+
+[Apple's illustrated Safari instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios)
+
+### Android
+
+1. Open [Vehitra](https://vehitra.vercel.app) in **Chrome**.
+2. Tap the **⋮** menu beside the address bar.
+3. Choose **Install and create shortcut → Install**. Other Chrome versions may show **Install app** or **Add to Home screen → Install**.
+4. Confirm installation, then open **Vehitra** from your Home screen or app drawer and choose **Continue with Google**.
+
+If Chrome only offers **Create shortcut**, you can still use that shortcut to open the site in your browser. [Google's Android installation instructions](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en)
+
+### Does CI/CD build an Android APK?
+
+**No.** The [GitHub Actions checks](.github/workflows/checks.yml) build the Next.js web app and test it in Chromium and WebKit. The optional [release workflow](.github/workflows/release.yml) deploys the web app to Vercel. Neither workflow builds, signs or publishes an Android APK or App Bundle (AAB). There is no APK to download from GitHub Releases. Use the [Chrome installation steps](#android) above.
+
+### First launch and offline use
+
+Wait for your garage to load online before going offline. Changes marked **pending** are saved on this device. Reopen Vehitra when connected and wait for the pending count to clear, or choose **Settings → Sync now**. [Read about offline storage and conflicts](#install-and-use-offline).
 
 ## Local setup
+
+The app uses Next.js App Router, React, TypeScript, Tailwind CSS, Zod, Drizzle, node-postgres and Neon Auth (managed Better Auth). Dates use Asia/Colombo, distances use kilometres, and costs are optional amounts in LKR.
 
 You need Git, Node.js 22, npm, a [Neon project](https://console.neon.tech/) and a [Google Cloud project](https://console.cloud.google.com/). Use your own development database and authentication settings.
 
@@ -111,8 +142,7 @@ If a release fails, use Vercel's Instant Rollback to restore the last known-good
 
 ## Install and use offline
 
-- **iPhone** — In Safari, tap Share → Add to Home Screen → Open as Web App if available → Add. Check Edit Actions if the option is missing.
-- **Android and desktop** — In Chrome, use Install app or Add to Home screen. Use HTTPS outside localhost.
+For mobile installation, see [iPhone](#iphone-ios) or [Android](#android). On desktop, use Chrome's install option. Use HTTPS outside localhost.
 
 After the first online load, Vehitra keeps a per-account snapshot and pending edits in browser local storage. The service worker caches the public shell and static assets. The API and OAuth requests bypass the cache.
 
