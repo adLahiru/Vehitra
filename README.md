@@ -96,7 +96,7 @@ The hosted instance uses [https://vehitra.vercel.app](https://vehitra.vercel.app
 
 ### Optional GitHub Actions releases
 
-Pull requests and pushes to main run [checks](.github/workflows/checks.yml) with isolated PostgreSQL. The [release workflow](.github/workflows/release.yml) waits for those checks. Deployment is opt-in so a fresh fork can run tests without hosting credentials.
+Pull requests and pushes to main run [checks](.github/workflows/checks.yml) with isolated PostgreSQL and a local signed-out Auth fixture. The [release workflow](.github/workflows/release.yml) waits for those checks. Deployment is opt-in so a fresh fork can run tests without hosting credentials.
 
 - Create separate GitHub environments named `production` and `preview`. Restrict production to main and protect deployment secrets with environment approvals. Use a separate development branch and credentials for previews.
 - In each environment, set `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`. Match the corresponding Vercel environment. For protected deployments add `VERCEL_AUTOMATION_BYPASS_SECRET`.
