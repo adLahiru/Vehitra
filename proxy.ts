@@ -1,3 +1,6 @@
 import { auth } from "./lib/auth";
-export default auth.middleware({ loginUrl: "/", publicRoutes: ["/"] });
+
+// The SDK bypasses verifier exchange on loginUrl. The public home page
+// must still exchange the Google callback before the garage fetch runs.
+export default auth.middleware({ publicRoutes: ["/"] });
 export const config = { matcher: ["/"] };
