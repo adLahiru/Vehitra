@@ -1,0 +1,9 @@
+.env*
+.neon
+test-results
+playwright-report
+
+*.tsbuildinfo
+client_secret*.json
+*.pem
+*.key

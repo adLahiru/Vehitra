@@ -1,0 +1,15 @@
+node_modules
+.next
+.env*
+!.env.example
+test-results
+playwright-report
+*.tsbuildinfo
+.vercel
+.neon
+next-env.d.ts
+.DS_Store
+*.log
+*.pem
+*.key
+client_secret*.json

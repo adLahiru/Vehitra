@@ -1,0 +1,51 @@
+name: Release
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+  deploy:
+    needs: checks
+    if: (github.event_name == 'push' && vars.PRODUCTION_ENABLED == 'true') || (github.event.pull_request.head.repo.full_name == github.repository && vars.PREVIEW_ENABLED == 'true' && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+    concurrency:
+      group: vehitra-${{ github.event_name == 'push' && 'production' || github.ref }}
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build linked project
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEON_AUTH_BASE_URL: ${{ secrets.NEON_AUTH_BASE_URL }}
+          NEON_AUTH_COOKIE_SECRET: ${{ secrets.NEON_AUTH_COOKIE_SECRET }}
+        run: |
+          npx --yes vercel pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+          npx --yes vercel build --target="$TARGET" --token="$VERCEL_TOKEN"
+      - name: Apply reviewed migrations
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+        run: |
+          test -n "$DATABASE_URL_UNPOOLED"
+          npm run migrate
+      - name: Release and verify
+        env:
+          BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          url=$(npx --yes vercel deploy --prebuilt --target="$TARGET" --token="$VERCEL_TOKEN")
+          for path in / /manifest.webmanifest /api/health; do
+            curl --fail --retry 3 -H "x-vercel-protection-bypass: $BYPASS" "$url$path"
+          done

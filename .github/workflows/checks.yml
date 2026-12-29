@@ -1,0 +1,33 @@
+name: Checks
+on: workflow_call
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:ci@localhost:5432/postgres
+      NEON_AUTH_BASE_URL: https://example.invalid/neondb/auth
+      NEON_AUTH_COOKIE_SECRET: isolated-ci-only-cookie-secret-never-deploy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test
+      - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/auth.sql && npm run migrate && npm run integration
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          npm start -- --hostname localhost --port 3027 &
+          curl -fsS --retry 10 --retry-connrefused http://localhost:3027/api/health
+          npm run e2e
